@@ -15,7 +15,7 @@ const updateAvatar = async (req, res) => {
         const user = await User.findOneAndUpdate({ _id: req.user._id }, { avatarUrl: url }, { new: true });
 
         
-        if (prevAvatarUrl.startsWith('/uploads')) {
+        if (typeof prevAvatarUrl === 'string' && prevAvatarUrl.startsWith('/uploads')) {
             try{
                 const prevFilePath = path.join(__dirname, '..', 'uploads', prevAvatarUrl.slice(9));
                 await fs.unlink(prevFilePath);
