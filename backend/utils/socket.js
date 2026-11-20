@@ -26,9 +26,9 @@ function initSocket(server) {
         try {
             const token = socket.handshake.auth?.token;
             const decoded = verifyToken(token);
-            const user = await User.findById(decoded.id).select('-password');
+            const user = await User.findById(decoded.id).select('-password'); // Fetch user without password
             if (!user) return next(new Error('Unauthorized'));
-            socket.user = user;
+            socket.user = user; // Attach user to socket object for later use eg. in event handlers
             next();
         } catch {
             next(new Error('Unauthorized'));

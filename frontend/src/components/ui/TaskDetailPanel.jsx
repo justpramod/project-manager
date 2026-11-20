@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { deleteAttachment, deleteTask, getAttachments, updateTask, uploadAttachment, deleteComment, getComments, createComment } from "../../api/taskApi";
+import { deleteAttachment, deleteTask, getAttachments, updateTask, uploadAttachment, deleteComment, getComments, createComment, handleDownloadAttachment as downloadAttachment } from "../../api/taskApi";
 import { authContext } from "../../contexts/AuthContext";
 import { getImageUrl } from "../../utils/getImageUrl";
 import { socket } from "../../utils/socket";
@@ -365,6 +365,14 @@ const TaskDetailPanel = ({ task, onClose, onUpdated, onDeleted, members = [] }) 
         }
     };
 
+    const handleDownloadAttachment = async (taskToDownload, attachment) => {
+        try {
+            await downloadAttachment(taskToDownload, attachment);
+        } catch (err) {
+            setAttachmentError(err?.response?.data?.message || 'Failed to download attachment. Please try again.');
+        }
+    };
+
   const handleCommentSubmit = async (event) =>{
         event.preventDefault();
 
@@ -377,7 +385,9 @@ const TaskDetailPanel = ({ task, onClose, onUpdated, onDeleted, members = [] }) 
 
     try{
         const response = await createComment(task._id, text);
-        setComments((currentComments) => [...currentComments, response.data.comment]);
+        setComments((currentComments) => currentComments.some(({ _id }) => _id === response.data.comment._id)
+            ? currentComments
+            : [...currentComments, response.data.comment]);
         setCommentText(''); // Clear the comment input after successful submission.
     } catch(err){
         setCommentError(err?.response?.data?.message || 'Failed to add comment.');
@@ -535,6 +545,7 @@ const TaskDetailPanel = ({ task, onClose, onUpdated, onDeleted, members = [] }) 
                 <div className="min-h-0 flex-1 overflow-y-auto">
                     {activeTab === 'attachments' && (
                         <AttachmentUI
+                            task = {task}
                             attachments={attachments}
                             attachmentUploading={attachmentUploading}
                             attachmentError={attachmentError}
@@ -544,6 +555,7 @@ const TaskDetailPanel = ({ task, onClose, onUpdated, onDeleted, members = [] }) 
                             deleting={deleting}
                             handleAttachmentDelete={handleAttachmentDelete}
                             handleAttachmentUpload={handleAttachmentUpload}
+                            handleDownloadAttachment={handleDownloadAttachment}
                             onDeleteTask={() => setDeleteDialogOpen(true)}
                             submitting={submitting}
                             userId={userId}
