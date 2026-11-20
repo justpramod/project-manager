@@ -28,11 +28,11 @@ const formatRelativeTime = (dateValue) => {
 
 const CommentUi = ({ comments, commentError, commentSubmitting, commentDeletingId, commentText, canDeleteTask, deleting, handleCommentDelete, setCommentText, onDeleteTask, submitting, userId, taskId, handleCommentSubmit }) => {
     return (
-        <div className="flex min-h-full flex-col justify-between">
-            <section className="border-t border-slate-200 px-5 py-4">
-                <div className="flex flex-col items-center justify-between gap-3">
+        <div className="flex h-full min-h-0 flex-col">
+            <section className="flex min-h-0 flex-1 flex-col border-t border-slate-200 px-5 py-4">
+                <div className="flex min-h-0 flex-1 flex-col items-center justify-between gap-3">
 
-                    <div className="flex flex-col w-full overflow-y-auto ">
+                    <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto">
 
                         {comments.length === 0 && !commentError && <p className="py-3 text-xs text-slate-400">No comments yet.</p>}
 
@@ -70,9 +70,9 @@ const CommentUi = ({ comments, commentError, commentSubmitting, commentDeletingI
                     </div>
                 </div>
 
-                {commentError && <p role="alert" className="mt-3 rounded-md border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600">{commentError}</p>}
+                {commentError && <p role="alert" className="mt-3 shrink-0 rounded-md border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600">{commentError}</p>}
             </section>
-            <form onSubmit={handleCommentSubmit} className="flex w-full items-center gap-2 border-t border-slate-200 px-3 py-2.5">
+            <form onSubmit={handleCommentSubmit} className="flex shrink-0 w-full items-center gap-2 border-t border-slate-200 px-3 py-2.5">
                 <input
                     type="text"
                     name="commentText"
