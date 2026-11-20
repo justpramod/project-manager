@@ -1,5 +1,7 @@
 const cors = require('cors');
 const express = require('express');
+const path = require('path');
+const Attachment = require('./models/Attachment');
 const app = express();
 
 const authRouter = require('./routes/authRoutes');
@@ -11,12 +13,20 @@ const notificationRouter = require('./routes/notificationRoutes');
 app.use(cors({origin: process.env.CLIENT_URL})); 
 
 app.use(express.json());
+app.use('/uploads', async (req, res, next) => {
+	try {
+		const filename = path.basename(req.path);
+		if (await Attachment.exists({ filename })) return res.sendStatus(404);
+		next();
+	} catch (error) {
+		next(error);
+	}
+}, express.static(path.join(__dirname, 'uploads')));
 
 app.use('/api/auth', authRouter);
 app.use('/api/workspace',workspaceRouter); //includes workspace routes as well as nested project routes within it.
 app.use('/api/projects', projectRouter); // includes project routes as well as nested task routes.
 app.use('/api/tasks',taskRouter); // also handles coments CRUD
-app.use('/uploads', express.static('uploads'));
 app.use('/api/notifications',notificationRouter);
 
 // Error handler for multer and upload validation errors
