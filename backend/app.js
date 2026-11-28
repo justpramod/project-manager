@@ -10,9 +10,11 @@ const projectRouter = require('./routes/projectRoutes');
 const taskRouter = require('./routes/taskRoutes');
 const notificationRouter = require('./routes/notificationRoutes');
 
-app.use(cors({origin: process.env.CLIENT_URL})); 
+const cookieParser = require('cookie-parser');
 
+app.use(cors({origin: process.env.CLIENT_URL, credentials: true})); 
 app.use(express.json());
+
 app.use('/uploads', async (req, res, next) => {
 	try {
 		const filename = path.basename(req.path);
@@ -22,6 +24,8 @@ app.use('/uploads', async (req, res, next) => {
 		next(error);
 	}
 }, express.static(path.join(__dirname, 'uploads')));
+
+app.use(cookieParser());
 
 app.use('/api/auth', authRouter);
 app.use('/api/workspace',workspaceRouter); //includes workspace routes as well as nested project routes within it.
